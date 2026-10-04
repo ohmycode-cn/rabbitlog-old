@@ -85,6 +85,7 @@ namespace rbbl::tks::idt::oth {
     constexpr auto G_SPACE_02{"  "};       // space 2
     constexpr auto G_SPACE_01{" "};        // space 1
     constexpr auto G_NEXT_LINE{"\n"};      // \n
+    constexpr auto G_COMMENT{"#"};         // #
 } // namespace rbbl::tks::idt::oth
 
 namespace rbbl::tks::cfg::key {

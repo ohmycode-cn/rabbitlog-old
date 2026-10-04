@@ -19,10 +19,11 @@ namespace rbbl::configuration {
         ~LogConfigParser() = default;
 
       private:
-        auto handle(const std::stringstream &ss) -> rbbl::type::smp;
+        auto get_effect_buffer(std::stringstream &ss, std::stringstream &ssbuff) -> void;
+        auto handle(std::stringstream &ss) -> rbbl::type::smp;
 
       public:
-        auto parser(const std::stringstream &ss) -> rbbl::type::smp;
+        auto parser(std::stringstream &ss) -> rbbl::type::smp;
     };
 
 } // namespace rbbl::configuration

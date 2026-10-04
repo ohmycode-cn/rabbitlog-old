@@ -8,6 +8,7 @@
 #include "log_config_parser.hpp"
 #include <filesystem>
 #include <fstream>
+#include <mutex>
 #include <sstream>
 
 namespace rbbl::configuration {
@@ -69,7 +70,32 @@ namespace rbbl::configuration {
         return true;
     }
 
+    /**
+     * SAFETY:
+     * @notice INTERFACE CONTRACT
+     *
+     * @brief Thread safety:
+     * This function itself is thread-safe.
+     *
+     * @brief Lifecycle:
+     * This class is intentionally NOT a singleton. It is designed to be created, used,
+     * and destroyed immediately; its lifetime must not match the lifetime of the program.
+     *
+     * @brief Requirements for callers and maintainers:
+     * 1. The result returned by this function should be stored in a global static
+     *    configuration table. If each thread keeps its own copy (e.g. Thread A loads
+     *    configuration B0 while Thread C loads configuration B1), the configuration
+     *    will diverge. This inconsistency may lead to confusing logging styles and
+     *    even trigger unknown crashes.
+     * 2. When configuring logs in Jenkins, do not arbitrarily change the original log
+     *    writing path. Changing it is technically safe, but not recommended.
+     * 3. The output of terminal log streams may be hot-reloaded as needed.
+     *
+     * Developed by ohmycode-cn/freecode-cn. All rights reserved (c) Revised on October 5, 2026
+     */
     auto Loader::getter() -> rbbl::type::smp {
+
+        std::lock_guard<std::mutex> lock(M_MTX_LOADER);
 
         /**
          * SAFETY:

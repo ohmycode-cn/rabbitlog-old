@@ -9,10 +9,14 @@
 #define RBBL_LOG_CONFIG_LOADER_HPP
 
 #include "type.hpp"
+#include <mutex>
 
 namespace rbbl::configuration {
 
     class Loader {
+      private:
+        std::mutex M_MTX_LOADER;
+
       private:
         rbbl::type::str m_fpath;
         rbbl::type::str m_fname;
