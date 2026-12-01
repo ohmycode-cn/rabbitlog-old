@@ -6,7 +6,7 @@
 # * Date: 2026-10-02
 # * License: MIT
 # * Copyright: (c) 2026 ohmycode-cn, all rights reserved.
-# * Description: argument-combination tests for compile-project.sh
+# * Description: argument-combination tests for cmpp.sh
 # * Bash Standard: Bash 5.3.0 +
 # ******************************************************************
 
@@ -22,14 +22,37 @@ PASS_COUNT=0
 FAIL_COUNT=0
 
 # Description:
-#   This function runs compile-project.sh with the given arguments and
+#   This function prints the usage instructions and available options.
+# Args:
+#   None
+# Returns:
+#   None
+# Echo:
+#   Formatted usage text with option descriptions and examples.
+function help_doc() {
+    echo -e "${CYAN}Usage:${RESET}  bash ${0} [--help]"
+    echo -e ""
+    echo -e "${CYAN}Description:${RESET}"
+    echo -e "  Runs the ${WHITE}cmpp.sh${RESET} argument-combination test matrix: invalid ${WHITE}--atomic${RESET} guard"
+    echo -e "  combinations must fail fast with a clear error, valid combinations must build"
+    echo -e "  successfully and set the expected CMake spinlock flags."
+    echo -e ""
+    echo -e "${CYAN}Options:${RESET}"
+    echo -e "  ${GREEN}--help, -h${RESET}  Show this help message and exit."
+    echo -e ""
+    echo -e "${CYAN}Example:${RESET}"
+    echo -e "  bash ${0}"
+}
+
+# Description:
+#   This function runs cmpp.sh with the given arguments and
 #   checks the exit code and output against the expected outcome.
 # Args:
 #   $1 - Test case name.
 #   $2 - Expected outcome: "pass" or "fail".
 #   $3 - Optional. Fixed-string pattern that must appear in the output.
 #        Pass "" to skip the pattern check.
-#   ${@:4} - Arguments forwarded to compile-project.sh.
+#   ${@:4} - Arguments forwarded to cmpp.sh.
 # Returns:
 #   0 if the case behaved as expected, 1 otherwise.
 # Echo:
@@ -43,7 +66,7 @@ function run_case() {
     info "Running: ${name}"
     local output
     local rc=0
-    output=$(bash compile-project.sh "${@}" 2>&1) || rc=$?
+    output=$(bash cmpp.sh "${@}" 2>&1) || rc=$?
 
     local matched="no"
     if [[ "${expect}" == "pass" && "${rc}" -eq 0 ]]; then
@@ -118,23 +141,28 @@ function check_cache_absent() {
 }
 
 # Description:
-#   This function runs the compile-project.sh argument-combination matrix:
+#   This function runs the cmpp.sh argument-combination matrix:
 #   invalid --atomic guard combinations must fail fast with a clear error,
 #   valid combinations must build successfully and set the expected CMake
 #   spinlock flags.
 # Args:
-#   None.
+#   $1 - Optional. --help or -h shows the help message.
 # Returns:
 #   0 if every case passed, 1 otherwise.
 # Echo:
 #   Per-case PASS/FAIL lines and a final summary.
 function main() {
-    if [[ ! -f "CMakeLists.txt" || ! -f "compile-project.sh" ]]; then
+    if [[ "${1}" == "--help" || "${1}" == "-h" ]]; then
+        help_doc
+        return 0
+    fi
+
+    if [[ ! -f "CMakeLists.txt" || ! -f "cmpp.sh" ]]; then
         error "Run this script from the rabbitlog project root!"
         return 1 &>/dev/null
     fi
 
-    info "===== compile-project.sh argument-combination tests ====="
+    info "===== cmpp.sh argument-combination tests ====="
 
     info "---- invalid combinations (expect fail) ----"
     run_case "spinlock without --atomic" "fail" \
@@ -192,10 +220,10 @@ function main() {
     info "===== SUMMARY ====="
     info "Passed: ${PASS_COUNT}, Failed: ${FAIL_COUNT}"
     if [[ ${FAIL_COUNT} -gt 0 ]]; then
-        error "Some compile-project.sh argument tests failed."
+        error "Some cmpp.sh argument tests failed."
         return 1 &>/dev/null
     fi
-    ok "All compile-project.sh argument tests passed."
+    ok "All cmpp.sh argument tests passed."
     return 0
 }
 

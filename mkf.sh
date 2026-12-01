@@ -25,12 +25,41 @@ API_DIRECTORY="${ROOT}/api"
 DATE=$(date +%Y-%m-%d)
 
 # Description:
+#   This function prints the usage instructions and available options.
+# Args:
+#   None
+# Returns:
+#   None
+# Echo:
+#   Formatted usage text with option descriptions and examples.
+function help_doc() {
+    echo -e "${CYAN}Usage:${RESET}  bash ${0} --f <name> [options]"
+    echo -e ""
+    echo -e "${CYAN}Description:${RESET}"
+    echo -e "  Creates a pair of rabbitlog ${WHITE}.cpp${RESET}/${WHITE}.hpp${RESET} source files with the standard"
+    echo -e "  author banner and ${WHITE}rbbl${RESET} namespace scaffold. Files are created only"
+    echo -e "  when neither the cpp nor the hpp already exists."
+    echo -e ""
+    echo -e "${CYAN}Options:${RESET}"
+    echo -e "  ${GREEN}--f, --file <name>${RESET}  The base file name without extension (required)."
+    echo -e "  ${GREEN}--p, --path <loc>${RESET}   Output location: ${WHITE}api${RESET}, ${WHITE}api/lib${RESET}."
+    echo -e "                      If omitted, ${WHITE}rbbl/src${RESET} (cpp) and ${WHITE}rbbl/include${RESET} (hpp) are used."
+    echo -e "  ${GREEN}--help, -h${RESET}          Show this help message and exit."
+    echo -e ""
+    echo -e "${CYAN}Examples:${RESET}"
+    echo -e "  bash ${0} --f loader"
+    echo -e "  bash ${0} --f rbbl --path api"
+    echo -e "  bash ${0} --f slog --path api/lib"
+}
+
+# Description:
 #   This function creates a pair of rabbitlog cpp/hpp source files with the
 #   standard author banner and namespace scaffold. By default files are
 #   written to rbbl/src (cpp) and rbbl/include (hpp); when --path api is
 #   given, both files are written to rbbl/api. Files are created only when
 #   neither the cpp nor the hpp file already exists.
 # Args:
+#   --help, -h          - Optional. Show the help message and exit.
 #   --f | --file <name> - The base file name without extension (required).
 #   --p | --path <api>  - Optional output location. Only "api" is accepted;
 #                         any other value is rejected. If omitted, default
@@ -51,6 +80,10 @@ function initfiles() {
 
     while [[ $# -gt 0 ]]; do
         case "${1}" in
+        --help | -h)
+            help_doc
+            return 0
+            ;;
         --f | --file)
             filename="${2}"
             shift 2

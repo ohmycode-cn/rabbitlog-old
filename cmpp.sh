@@ -19,12 +19,46 @@ fi
 source .shared.sh
 
 # Description:
+#   This function prints the usage instructions and available options.
+# Args:
+#   None
+# Returns:
+#   None
+# Echo:
+#   Formatted usage text with option descriptions and examples.
+function help_doc() {
+    echo -e "${CYAN}Usage:${RESET}  bash ${0} [options]"
+    echo -e ""
+    echo -e "${CYAN}Description:${RESET}"
+    echo -e "  Builds the ${WHITE}rabbitlog${RESET} project via CMake. Unit tests are enabled by"
+    echo -e "  default; use ${WHITE}--off-unit-test${RESET} to produce a production binary."
+    echo -e ""
+    echo -e "${CYAN}Options:${RESET}"
+    echo -e "  ${GREEN}--off-unit-test${RESET}               Disable unit tests and build a release binary."
+    echo -e "  ${GREEN}--clear-build${RESET}                 Delete ${WHITE}build/*${RESET} before building."
+    echo -e "  ${GREEN}--static${RESET}                      Static link the binary. Must be used with ${WHITE}--off-unit-test${RESET}."
+    echo -e "  ${GREEN}--atomic${RESET}                      Open the optimization-parameter section. Everything after"
+    echo -e "                          ${WHITE}--atomic${RESET} must be an optimization parameter (or end of args)."
+    echo -e "  ${GREEN}--use-atomic-thread-spinlock${RESET}  Use atomic spinlock locking. Must appear after ${WHITE}--atomic${RESET}."
+    echo -e "  ${GREEN}--help, -h${RESET}                    Show this help message and exit."
+    echo -e ""
+    echo -e "${CYAN}Examples:${RESET}"
+    echo -e "  bash ${0}"
+    echo -e "  bash ${0} --off-unit-test"
+    echo -e "  bash ${0} --clear-build"
+    echo -e "  bash ${0} --static --off-unit-test"
+    echo -e "  bash ${0} --off-unit-test --atomic --use-atomic-thread-spinlock"
+    echo -e "  bash ${0} --off-unit-test --atomic"
+}
+
+# Description:
 #   This function builds the rabbitlog project via CMake.
 #   By default, unit tests are enabled (UNIT_TEST=ON).
 #   Pass --off-unit-test to build a production binary.
 #   Pass --clear-build to delete build/* before building.
 #   Pass --static to build a statically linked binary (requires --off-unit-test).
 # Args:
+#   --help, -h      - Optional. Show the help message and exit.
 #   --off-unit-test - Optional. Disable unit tests and build release binary.
 #   --clear-build   - Optional. Clear the build directory before building.
 #   --static        - Optional. Static link the binary. Must be used with --off-unit-test.
@@ -51,6 +85,10 @@ function main() {
 
     while [[ $# -gt 0 ]]; do
         case "${1}" in
+        --help | -h)
+            help_doc
+            return 0
+            ;;
         --off-unit-test)
             unit_test="OFF"
             shift

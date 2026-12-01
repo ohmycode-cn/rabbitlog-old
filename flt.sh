@@ -9,8 +9,8 @@
 # * Description: filter pure api framework code files and file structure
 # *              this script will filter files uninclude in main.cpp and
 # *              google test files.
-# * Usage: bash filter.sh --d <target_dir> [-v] [-rm]
-# *        bash filter.sh --help
+# * Usage: bash flt.sh --d <target_dir> [-v] [-r]
+# *        bash flt.sh --help
 # * Bash Standard: Bash 5.3.0 +
 # ******************************************************************
 
@@ -30,8 +30,13 @@ source .shared.sh
 #   None
 # Echo:
 #   Formatted usage text with option descriptions and examples.
-function usage() {
+function help_doc() {
     echo -e "${CYAN}Usage:${RESET}  bash ${0} --d <target_dir> [options]"
+    echo -e ""
+    echo -e "${CYAN}Description:${RESET}"
+    echo -e "  Copies the pure API framework sources from ${WHITE}rbbl/${RESET} into the target"
+    echo -e "  directory, excluding ${WHITE}main.cpp${RESET} and Google Test files. Useful for"
+    echo -e "  packaging or distributing the library skeleton without test/build artifacts."
     echo -e ""
     echo -e "${CYAN}Options:${RESET}"
     echo -e "  ${YELLOW}WARNING${RESET}:     ${RED}You must be using complete path to the target directory!${RESET}"
@@ -102,7 +107,7 @@ function filter() {
             shift 1
             ;;
         --help | -h)
-            usage
+            help_doc
             return 0
             ;;
         *)
@@ -167,7 +172,7 @@ function filter() {
 
 # Description:
 #   This function is the entry point of the script. It short-circuits to
-#   usage when --help or -h is given, otherwise prints the welcome banner
+#   help_doc when --help or -h is given, otherwise prints the welcome banner
 #   and forwards all arguments to filter.
 # Args:
 #   $@ - All command line arguments passed to the script.
@@ -177,7 +182,7 @@ function filter() {
 #   The output produced by guideinfo and filter.
 function main() {
     if [[ "${1}" == "--help" || "${1}" == "-h" ]]; then
-        usage
+        help_doc
         return 0
     fi
     guideinfo
