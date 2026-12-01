@@ -1,26 +1,34 @@
 <p align="center">
   <img src="https://img.shields.io/badge/language-C%2B%2B20-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white" alt="C++20"/>
   <img src="https://img.shields.io/badge/build-CMake-064F8C?style=for-the-badge&logo=cmake&logoColor=white" alt="CMake"/>
-  <img src="https://img.shields.io/badge/status-in%20development-orange?style=for-the-badge" alt="Status"/>
+  <img src="https://img.shields.io/badge/status-unmaintained-red?style=for-the-badge" alt="Status"/>
   <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="License"/>
 </p>
 
-<h1 align="center">🐇 rabbitlog</h1>
+<h1 align="center">🐇 rabbitlog <small>(old)</small></h1>
 
-<p align="center"><em>A modern C++ logging system — still under active development.</em></p>
+<p align="center"><em>This repository is no longer maintained — a full rewrite is on the way.</em></p>
 
 ---
 
+> [!WARNING]
+> **This repository is unmaintained.**
+>
+> The author is currently swamped with coursework and plans to **refactor the
+> entire project from scratch**. This old `rabbitlog` repository is kept online
+> only as an archive until the new **rabbitlog** repository becomes stable;
+> it will be deleted after that.
+>
+> Do not expect further updates, bug fixes, or support here. Please wait for
+> the new repository instead of opening issues or pull requests against this one.
+
 **rabbitlog** is an independent branch derived from a standard-library submodule of
-[ruacdb](https://github.com/ohmycode-cn/ruacdb). It aims to provide **high-performance,
+[ruacdb](https://github.com/ohmycode-cn/ruacdb). It aimed to provide **high-performance,
 high-concurrency** logging for modern C++ applications.
 
-The project is currently in its early development stage, and progress may feel slow.
-If rabbitlog is not yet where you need it to be — trust us, we are working on it.
-**It is only a matter of time.**
-
-Because the core library is still being designed and built, this README focuses on
-what is **ready and usable today**: the project's shell tooling.
+Development on this codebase has been discontinued. What remains here is the
+historical shell tooling and the in-progress C++ sources, preserved until the
+rewrite lands in a new repository.
 
 ---
 
@@ -28,9 +36,9 @@ what is **ready and usable today**: the project's shell tooling.
 
 - [Requirements](#requirements)
 - [Shell Scripts](#shell-scripts)
-  - [`compile-project.sh`](#compile-projectsh--build-the-project)
-  - [`test-compile-script.sh`](#test-compile-scriptsh--argument-combination-tests)
-  - [`filter.sh`](#filtersh--export-the-api-framework)
+  - [`cmpp.sh`](#cmppsh--build-the-project)
+  - [`tcs.sh`](#tcssh--argument-combination-tests)
+  - [`flt.sh`](#fltsh--export-the-api-framework)
   - [`mkf.sh`](#mkfsh--create-library-sourceheader-pairs)
   - [`mkf-test.sh`](#mkf-testsh--create-google-test-sourceheader-pairs)
 - [Project Layout](#project-layout)
@@ -44,8 +52,8 @@ what is **ready and usable today**: the project's shell tooling.
 | Tool | Purpose |
 |------|---------|
 | **Bash 5.3+** | All scripts |
-| **rsync** | `filter.sh` |
-| **CMake 3.x** | `compile-project.sh` |
+| **rsync** | `flt.sh` |
+| **CMake 3.x** | `cmpp.sh` |
 | **C++20** compatible compiler | Building the library |
 
 ---
@@ -55,28 +63,28 @@ what is **ready and usable today**: the project's shell tooling.
 All scripts share a common logging layer (`.shared.sh`) and should be invoked with
 `bash <script>` from the project root.
 
-### `compile-project.sh` — Build the project
+### `cmpp.sh` — Build the project
 
 Builds rabbitlog via CMake. Unit tests are **enabled by default**.
 
 ```bash
 # Default build (unit tests ON)
-bash compile-project.sh
+bash cmpp.sh
 
 # Production build without unit tests
-bash compile-project.sh --off-unit-test
+bash cmpp.sh --off-unit-test
 
 # Clean build directory first, then build
-bash compile-project.sh --clear-build
+bash cmpp.sh --clear-build
 
 # Static linking (requires --off-unit-test)
-bash compile-project.sh --static --off-unit-test
+bash cmpp.sh --static --off-unit-test
 
 # Atomic guard with spinlock locking
-bash compile-project.sh --off-unit-test --atomic --use-atomic-thread-spinlock
+bash cmpp.sh --off-unit-test --atomic --use-atomic-thread-spinlock
 
 # Atomic guard alone — default std::mutex locking
-bash compile-project.sh --off-unit-test --atomic
+bash cmpp.sh --off-unit-test --atomic
 ```
 
 | Option | Description |
@@ -86,6 +94,7 @@ bash compile-project.sh --off-unit-test --atomic
 | `--static` | Statically link the binary. **Must** be combined with `--off-unit-test`. |
 | `--atomic` | Optimization-parameter guard. Opens the optimization section: everything after it must be an optimization parameter (or end of arguments). Other options must appear **before** `--atomic`. |
 | `--use-atomic-thread-spinlock` | Use `std::atomic_flag` spinlock locking in `OutputFile` instead of `std::mutex`. **Must** appear after `--atomic`. |
+| `--help`, `-h` | Show the help message and exit. |
 
 #### `--atomic` guard rules
 
@@ -100,13 +109,13 @@ parameters from being mixed up with build/layout options:
 
 ```bash
 # Valid — options first, guard, then optimization parameters
-bash compile-project.sh --off-unit-test --static --atomic --use-atomic-thread-spinlock
+bash cmpp.sh --off-unit-test --static --atomic --use-atomic-thread-spinlock
 
 # Invalid — --static after the guard
-bash compile-project.sh --atomic --static
+bash cmpp.sh --atomic --static
 
 # Invalid — spinlock without the guard
-bash compile-project.sh --use-atomic-thread-spinlock
+bash cmpp.sh --use-atomic-thread-spinlock
 ```
 
 When the spinlock optimization is enabled, the macro
@@ -115,15 +124,18 @@ When the spinlock optimization is enabled, the macro
 
 ---
 
-### `test-compile-script.sh` — Argument-combination tests
+### `tcs.sh` — Argument-combination tests
 
-Runs the `compile-project.sh` argument matrix: invalid `--atomic` guard
+Runs the `cmpp.sh` argument matrix: invalid `--atomic` guard
 combinations must fail fast with a clear error, valid combinations must build
 successfully and set the expected CMake spinlock flags.
 
 ```bash
 # Run the full argument-combination test suite
-bash test-compile-script.sh
+bash tcs.sh
+
+# Show the help message
+bash tcs.sh --help
 ```
 
 The suite covers:
@@ -140,7 +152,7 @@ on any failure.
 
 ---
 
-### `filter.sh` — Export the API framework
+### `flt.sh` — Export the API framework
 
 Copies the pure API framework sources from `rbbl/` into a target directory,
 excluding `main.cpp` and Google Test files. Useful for packaging or distributing
@@ -148,16 +160,16 @@ the library skeleton without test/build artifacts.
 
 ```bash
 # Basic export
-bash filter.sh --d /path/to/output
+bash flt.sh --d /path/to/output
 
 # Verbose — list every file transferred
-bash filter.sh --d /path/to/output -v
+bash flt.sh --d /path/to/output -v
 
 # Remove old files in the target first, then export
-bash filter.sh --d /path/to/output -v -r
+bash flt.sh --d /path/to/output -v -r
 
 # Show full help
-bash filter.sh --help
+bash flt.sh --help
 ```
 
 | Option | Description |
@@ -190,6 +202,7 @@ bash mkf.sh --f slog --path api/lib
 |--------|-------------|
 | `--f`, `--file <name>` | **Required.** Base file name without extension. |
 | `--p`, `--path <loc>` | Optional output location. Accepted values: `api`, `api/lib`. Omit for the default `src`/`include` pair. |
+| `--help`, `-h` | Show the help message and exit. |
 
 ---
 
@@ -213,6 +226,7 @@ bash mkf-test.sh --f loader_test --path ife
 |--------|-------------|
 | `--f`, `--file <name>` | **Required.** Base file name without extension. |
 | `--p`, `--path <loc>` | Optional output location. Accepted values: `interface`, `ife`. Omit for the default `src`/`include` pair. |
+| `--help`, `-h` | Show the help message and exit. |
 
 ---
 
@@ -232,9 +246,9 @@ rabbitlog/
 │       └── src/
 ├── build/                 # CMake build output
 ├── documents/             # Project documentation
-├── compile-project.sh     # Build script
-├── test-compile-script.sh # Argument-combination tests for the build script
-├── filter.sh              # API framework export script
+├── cmpp.sh                # Build script
+├── tcs.sh                 # Argument-combination tests for the build script
+├── flt.sh                 # API framework export script
 ├── mkf.sh                 # Source/header scaffold script
 ├── mkf-test.sh            # Test source/header scaffold script
 └── .shared.sh             # Shared logging helpers
@@ -244,12 +258,13 @@ rabbitlog/
 
 ## 🚧 Status
 
-rabbitlog is **under active development**. The C++ logging core is not yet complete.
-What you see here today is the development tooling that supports the build. The
-library itself will grow into a high-performance, high-concurrency logging system
-— we are not there yet, but we are getting there.
+**Unmaintained.** Due to a heavy academic workload, the author is stepping away
+from this codebase and will **refactor the whole project** before continuing.
 
-Contributions, feedback, and patience are all welcome.
+This repository will **not receive further updates**. It remains online only
+until the new **rabbitlog** repository becomes stable, after which this old
+repository will be deleted. Please watch for the new repo rather than
+contributing here.
 
 ## 📄 License
 
